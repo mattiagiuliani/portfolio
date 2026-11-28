@@ -48,7 +48,7 @@ test('home, work and direct contacts survive an unavailable API', async ({
       () => document.documentElement.scrollWidth <= innerWidth
     )
   ).toBe(true)
-  for (const image of await page.locator('img').all()) {
+  for (const image of await page.locator('img:not(.mg-intro-logo)').all()) {
     await image.scrollIntoViewIfNeeded()
     await expect(image).toHaveJSProperty('complete', true)
     expect(
@@ -173,8 +173,9 @@ test('hero offer, primary CTA and logo are clear before scrolling', async ({
   const logo = page.locator('.mg-brand img')
   await expect(logo).toHaveJSProperty('complete', true)
   await expect(logo).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.mg-intro')).toHaveAttribute('data-phase', 'done')
   expect(await logo.evaluate((el) => getComputedStyle(el).animationName)).toBe(
-    'mg-logo-enter'
+    'none'
   )
   await expect
     .poll(() => logo.evaluate((el) => Number(getComputedStyle(el).opacity)))

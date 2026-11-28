@@ -18,7 +18,7 @@ export const viewport = { themeColor: '#101c34', colorScheme: 'dark light' }
 export default function RootLayout({ children }) {
   return (
     <html lang="it">
-      <body>{children}</body>
+      <body style={{ backgroundColor: '#101c34' }}>{children}</body>
     </html>
   )
 }

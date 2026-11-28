@@ -1,6 +1,8 @@
-﻿import Image from 'next/image'
+import Image from 'next/image'
 import StudioHeader from '../components/studio/StudioHeader'
 import CaseStudy from '../components/studio/CaseStudy'
+import BrandIntro from '../components/studio/BrandIntro'
+import RestaurantFeature from '../components/studio/RestaurantFeature'
 import { studio, selectedWork } from '../data/studio'
 import { pageMetadata, absoluteUrl, jsonLd } from '../lib/seo'
 import './studio.css'
@@ -59,6 +61,7 @@ const steps = [
 export default function HomePage() {
   return (
     <div className="mg-site">
+      <BrandIntro />
       <StudioHeader />
       <main id="contenuto">
         <script
@@ -162,13 +165,42 @@ export default function HomePage() {
           </div>
         </section>
         <section
+          id="progetti"
+          className="mg-section mg-work"
+          aria-labelledby="work-title"
+        >
+          <div className="mg-container">
+            <div className="mg-section-heading mg-work-heading">
+              <p className="mg-label">01 / Progetti da provare</p>
+              <h2 id="work-title">
+                Dalle idee
+                <br />
+                all’<em>esperienza.</em>
+              </h2>
+              <p>
+                Un concept per la ristorazione e un progetto tecnico personale.
+                Due modi diversi di dare forma a un’interazione.
+              </p>
+            </div>
+            <RestaurantFeature demoUrl="https://mg-lume-di-corte.onrender.com/" />
+            <div className="mg-technical-work">
+              <p className="mg-label mg-technical-label">
+                Sotto la superficie / Ricerca e sviluppo
+              </p>
+              {selectedWork.map((project) => (
+                <CaseStudy key={project.id} project={project} />
+              ))}
+            </div>
+          </div>
+        </section>
+        <section
           id="servizi"
           className="mg-section mg-paper"
           aria-labelledby="services-title"
         >
           <div className="mg-container">
             <div className="mg-section-heading">
-              <p className="mg-label">01 / Cosa posso fare per te</p>
+              <p className="mg-label">02 / Cosa posso fare per te</p>
               <h2 id="services-title">
                 Il sito giusto parte
                 <br />
@@ -203,29 +235,6 @@ export default function HomePage() {
                 Raccontami cosa ti serve <span aria-hidden="true">↗</span>
               </a>
             </div>
-          </div>
-        </section>
-        <section
-          id="progetti"
-          className="mg-section mg-work"
-          aria-labelledby="work-title"
-        >
-          <div className="mg-container">
-            <div className="mg-section-heading">
-              <p className="mg-label">02 / Un lavoro da esplorare</p>
-              <h2 id="work-title">
-                Le scelte, oltre
-                <br />
-                <em>la superficie.</em>
-              </h2>
-              <p>
-                Un progetto personale per vedere come affronto un’interfaccia
-                complessa e collego design, dati e funzionalità.
-              </p>
-            </div>
-            {selectedWork.map((project) => (
-              <CaseStudy key={project.id} project={project} />
-            ))}
           </div>
         </section>
         <section
