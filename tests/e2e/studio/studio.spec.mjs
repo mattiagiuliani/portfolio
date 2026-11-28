@@ -270,3 +270,53 @@ test('WhatsApp icon and number open the configured chat', async ({
     )
   ).toBe(true)
 })
+
+test('Gmail logo and address share the accessible email link', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/#contatti')
+  const email = page
+    .locator('#contatti')
+    .getByRole('link', { name: 'mattiaggt02@gmail.com', exact: true })
+  await expect(email).toHaveAttribute('href', 'mailto:mattiaggt02@gmail.com')
+  const logo = email.locator('img')
+  await expect(logo).toHaveAttribute('alt', '')
+  await expect(logo).toHaveAttribute('aria-hidden', 'true')
+  await expect(logo).toBeVisible()
+  await expect
+    .poll(() => logo.evaluate((image) => image.naturalWidth))
+    .toBeGreaterThan(0)
+  const whatsapp = page.locator('.mg-phone svg')
+  const logoSize = await logo.boundingBox()
+  const whatsappSize = await whatsapp.boundingBox()
+  expect(logoSize.width).toBe(whatsappSize.width)
+  expect(logoSize.height).toBe(whatsappSize.height)
+  await email.scrollIntoViewIfNeeded()
+  await page
+    .locator('#contatti')
+    .screenshot({ path: testInfo.outputPath('contacts-gmail.png') })
+  await page.evaluate(() => {
+    window.emailActivations = []
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="mailto:"]')
+      if (!link) return
+      event.preventDefault()
+      window.emailActivations.push(link.getAttribute('href'))
+    })
+  })
+  await logo.click()
+  await email.locator('.mg-email-address').click()
+  await email.focus()
+  await expect(email).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.mg-phone')).toBeFocused()
+  expect(await page.evaluate(() => window.emailActivations)).toEqual(
+    Array(3).fill('mailto:mattiaggt02@gmail.com')
+  )
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  ).toBe(true)
+})

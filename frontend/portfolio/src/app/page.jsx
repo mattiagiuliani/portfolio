@@ -332,8 +332,18 @@ export default function HomePage() {
               <div className="mg-contact-details">
                 <span className="mg-label">Scrivimi direttamente</span>
                 <a className="mg-email" href={`mailto:${studio.email}`}>
-                  {studio.email}
-                  <span aria-hidden="true">↗</span>
+                  <Image
+                    className="mg-contact-icon"
+                    src="/brand/gmail.svg"
+                    width={22}
+                    height={22}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span className="mg-email-address">{studio.email}</span>
+                  <span className="mg-email-arrow" aria-hidden="true">
+                    &#8599;
+                  </span>
                 </a>
                 <p>Scrivimi su WhatsApp</p>
                 <a
@@ -342,7 +352,7 @@ export default function HomePage() {
                   aria-label={`Scrivimi su WhatsApp al numero ${studio.phone}`}
                 >
                   <svg
-                    className="mg-whatsapp-icon"
+                    className="mg-contact-icon"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                     aria-hidden="true"

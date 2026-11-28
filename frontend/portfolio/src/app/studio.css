@@ -598,13 +598,19 @@
 }
 .mg-email {
   display: flex;
-  gap: 16px;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   font-size: clamp(20px, 2.15vw, 30px);
   letter-spacing: -0.04em;
   padding-block: 18px;
   border-bottom: 1px solid #101c3450;
   overflow-wrap: anywhere;
+}
+.mg-email-address {
+  min-width: 0;
+}
+.mg-email-arrow {
+  margin-left: auto;
 }
 .mg-contact-details > p {
   font-size: 12px !important;
@@ -617,7 +623,7 @@
   margin-top: 7px;
   letter-spacing: -0.02em;
 }
-.mg-whatsapp-icon {
+.mg-contact-icon {
   width: 22px;
   height: 22px;
   flex-shrink: 0;
