@@ -94,6 +94,7 @@
 .mg-brand img {
   width: 73px;
   height: auto;
+  animation: mg-logo-enter 0.55s ease-out both;
 }
 .mg-brand > span {
   font-size: 11px;
@@ -649,6 +650,16 @@
     transform: translateY(0);
   }
 }
+@keyframes mg-logo-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 @media (min-width: 1600px) {
   .mg-hero-grid {
     padding-block: 95px;
@@ -744,8 +755,13 @@
   .mg-hero-grid {
     grid-template-columns: 1fr;
     gap: 43px;
-    padding-top: 47px;
+    padding-top: 36px;
     padding-bottom: 35px;
+  }
+  .mg-hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
   .mg-hero h1 {
     font-size: clamp(45px, 9vw, 68px);
@@ -760,10 +776,12 @@
   }
   .mg-hero-note {
     font-size: 13px;
+    order: 1;
+    margin-top: 18px !important;
   }
   .mg-actions {
     gap: 16px 24px;
-    margin-top: 28px;
+    margin-top: 24px;
   }
   .mg-button {
     padding: 17px 19px;

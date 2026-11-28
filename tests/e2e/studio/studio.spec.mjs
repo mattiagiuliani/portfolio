@@ -141,6 +141,11 @@ test('reduced motion and narrow viewport reflow keep the page usable', async ({
   ).toBe('none')
   expect(
     await page
+      .locator('.mg-brand img')
+      .evaluate((el) => getComputedStyle(el).animationName)
+  ).toBe('none')
+  expect(
+    await page
       .locator('html')
       .evaluate((el) => getComputedStyle(el).scrollBehavior)
   ).toBe('auto')
@@ -157,4 +162,66 @@ test('reduced motion and narrow viewport reflow keep the page usable', async ({
     )
   ).toBe(true)
   await expect(page.locator('.mg-email')).toBeVisible()
+})
+
+test('hero offer, primary CTA and logo are clear before scrolling', async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const logo = page.locator('.mg-brand img')
+  await expect(logo).toHaveJSProperty('complete', true)
+  await expect(logo).toBeInViewport({ ratio: 1 })
+  expect(await logo.evaluate((el) => getComputedStyle(el).animationName)).toBe(
+    'mg-logo-enter'
+  )
+  await expect
+    .poll(() => logo.evaluate((el) => Number(getComputedStyle(el).opacity)))
+    .toBe(1)
+  await expect(page.locator('h1')).toHaveText(
+    /Il tuo prossimo\s*passo, sul web\./
+  )
+  await expect(page.locator('.mg-proposition')).toHaveText(
+    /Progetto e sviluppo siti web\s*per piccole e medie imprese\./
+  )
+  if (page.viewportSize().width <= 760) {
+    await expect(page.locator('.mg-proposition')).toBeInViewport({ ratio: 1 })
+    const primary = page.getByRole('link', {
+      name: 'Parliamo del tuo progetto',
+    })
+    await expect(primary).toBeInViewport({ ratio: 1 })
+    const box = await primary.boundingBox()
+    expect(box.y + box.height).toBeLessThanOrEqual(
+      page.viewportSize().height - 32
+    )
+  }
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await page.screenshot({ path: testInfo.outputPath('first-screen.png') })
+})
+
+test('direct contacts activate the correct protocol with the keyboard', async ({
+  page,
+}) => {
+  await page.route('**/api/**', (route) => route.abort())
+  await page.goto('/')
+  // Observe the browser's actual activation without launching an external app
+  // or sending mail / placing a call on the user's computer.
+  await page.evaluate(() => {
+    window.contactActivations = []
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="mailto:"], a[href^="tel:"]')
+      if (!link) return
+      event.preventDefault()
+      window.contactActivations.push(link.getAttribute('href'))
+    })
+  })
+  for (const selector of ['.mg-email', '.mg-phone']) {
+    await page.locator(selector).focus()
+    await page.keyboard.press('Enter')
+  }
+  expect(await page.evaluate(() => window.contactActivations)).toEqual([
+    'mailto:mattiaggt02@gmail.com',
+    'tel:+393532075125',
+  ])
 })
