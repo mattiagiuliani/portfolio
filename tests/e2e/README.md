@@ -1,5 +1,18 @@
 # Portfolio E2E
 
+## MG studio branch
+
+The current public site is tested by `studio.playwright.config.mjs`.
+`npm run test:e2e` builds Next.js and runs the MG acceptance suite on desktop,
+tablet, landscape and two mobile widths. It verifies direct contacts, keyboard
+navigation, reduced motion, retired blog URLs and complete API independence.
+`npm run test:e2e:report` opens its report. Chromium is sufficient for this suite.
+
+The documentation below describes the retained **legacy** ISR/cinematic suite.
+Use `npm run test:e2e:legacy` to invoke its original configuration; the old home
+expectations intentionally do not describe the new MG site. See
+[`docs/MG-STUDIO-REVIEW.md`](../../docs/MG-STUDIO-REVIEW.md) for migration details.
+
 Playwright Test orchestrates the existing browser verification scenarios against
 an isolated Next instance. Admin scenarios use the actual Express controllers,
 authentication and a disposable MongoDB replica set. Production scenarios use

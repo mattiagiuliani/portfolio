@@ -17,7 +17,6 @@ function Contact({ settings }) {
   const socialLinks = [
     ['GitHub', settings?.githubUrl],
     ['Twitter / X', settings?.twitterUrl],
-    ['Resume', settings?.resumeUrl],
   ].filter(([, url]) => url)
 
   return (
@@ -39,9 +38,8 @@ function Contact({ settings }) {
           whileInView="show"
           viewport={viewport}
         >
-          Looking for a junior full stack developer who learns by doing? I am open to
-          opportunities where I can contribute, learn from a team, and keep improving
-          the software we build. Tell me what you are working on.
+          Sono Mattia Giuliani. Progetto e sviluppo siti web per piccole e medie
+          imprese. Raccontami la tua attività e cosa vuoi realizzare.
         </motion.p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-3xl">

@@ -2,7 +2,9 @@
   "name": "portfolio-quality",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "prepare": "husky",
     "test": "npm run check && npm run test:e2e",
@@ -10,15 +12,16 @@
     "lint:e2e": "node frontend/portfolio/node_modules/eslint/bin/eslint.js tests/e2e eslint.config.mjs",
     "test:backend": "npm --prefix backend test",
     "check": "npm run lint && npm run test:backend",
-    "test:e2e": "playwright test --config tests/e2e/playwright.config.mjs",
-    "test:e2e:home": "playwright test --config tests/e2e/home.playwright.config.mjs",
+    "test:e2e": "npm --prefix frontend/portfolio run build && playwright test --config tests/e2e/studio.playwright.config.mjs",
+    "test:e2e:home": "npm run test:e2e",
     "test:e2e:home:cinematic": "playwright test --config tests/e2e/home.playwright.config.mjs --grep @home-cinematic",
     "test:e2e:home:layout": "playwright test --config tests/e2e/home.playwright.config.mjs --grep @home-layout",
-    "test:e2e:admin": "npm run test:e2e -- --grep @admin",
-    "test:e2e:production": "npm run test:e2e -- --grep @production --project chromium-desktop",
-    "test:e2e:smoke": "npm run test:e2e -- --grep @admin --project chromium-desktop",
-    "test:e2e:report": "playwright show-report tests/e2e/artifacts/html",
-    "test:e2e:install": "playwright install chromium firefox webkit"
+    "test:e2e:admin": "playwright test --config tests/e2e/playwright.config.mjs --grep @admin",
+    "test:e2e:production": "npm run test:e2e",
+    "test:e2e:smoke": "playwright test --config tests/e2e/studio.playwright.config.mjs --project desktop",
+    "test:e2e:report": "playwright show-report tests/e2e/artifacts/studio-report",
+    "test:e2e:install": "playwright install chromium firefox webkit",
+    "test:e2e:legacy": "playwright test --config tests/e2e/playwright.config.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.59.1",

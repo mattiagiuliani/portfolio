@@ -1,3 +1,17 @@
+# MG — Studio digitale indipendente
+
+Questo branch prepara il nuovo sito MG per la revisione: servizi per piccole e medie imprese, progetto personale verificato, metodo e contatti diretti. Non è stato unito a main e non sostituisce il sito in produzione.
+
+- [Scelte, verifiche e punti da rivedere](docs/MG-STUDIO-REVIEW.md)
+- Frontend: Next.js in `frontend/portfolio`; backend e contenuti amministrativi conservati.
+- Da root: `npm ci`, `npm --prefix frontend/portfolio ci`, `npm --prefix backend ci`.
+- `npm run check` per lint e backend; `npm run test:e2e` per build e accettazione MG.
+- Avvio: `npm --prefix frontend/portfolio run dev`. La home funziona senza API.
+
+La documentazione del portfolio precedente, sotto, resta come riferimento storico. Le sue indicazioni sul blog pubblico, sulla homepage gestita dall'admin e sui vecchi scenari cinematici non descrivono la nuova home. Prima della produzione seguire la nota di revisione MG, inclusa la configurazione Next.
+
+---
+
 # Mattia Giuliani — Portfolio
 
 Personal portfolio, blog platform and admin dashboard built as a full-stack application.

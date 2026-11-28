@@ -1,14 +1,9 @@
-// Navigation links — source of truth for the entire app
+﻿// Shared navigation for retained components; public home uses StudioHeader.
 export const navLinks = [
-  { label: 'About', href: '#about' },
-  { label: 'Universe', href: '#universe' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
-  { label: 'Blog', href: '/blog' },
+  { label: 'Servizi', href: '#servizi' },
+  { label: 'Progetti', href: '#progetti' },
+  { label: 'Metodo', href: '#metodo' },
+  { label: 'Studio', href: '#studio' },
+  { label: 'Contatti', href: '#contatti' },
 ]
-
-// Section IDs observed by useActiveSection (route links excluded)
-export const sectionIds = navLinks
-  .filter((l) => l.href.startsWith('#'))
-  .map((l) => l.href.replace('#', ''))
+export const sectionIds = navLinks.map((link) => link.href.slice(1))

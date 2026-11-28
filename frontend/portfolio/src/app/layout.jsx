@@ -5,17 +5,19 @@ import { siteUrl, isPreview, defaultDescription } from '../lib/seo'
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'Mattia Giuliani | Full Stack Developer', template: '%s | Mattia Giuliani' },
+  title: { default: 'MG — Studio digitale indipendente', template: '%s | MG' },
   description: defaultDescription,
-  robots: isPreview ? { index: false, follow: false } : { index: true, follow: true },
+  robots: isPreview
+    ? { index: false, follow: false }
+    : { index: true, follow: true },
   icons: { icon: '/brand/mg-logo.webp', apple: '/brand/mattia-profile.webp' },
 }
 
-export const viewport = { themeColor: '#05070c', colorScheme: 'dark' }
+export const viewport = { themeColor: '#101c34', colorScheme: 'dark light' }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="it">
       <body>{children}</body>
     </html>
   )

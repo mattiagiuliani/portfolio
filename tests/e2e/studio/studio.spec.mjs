@@ -1,0 +1,160 @@
+import { test, expect } from '@playwright/test'
+
+test('home, work and direct contacts survive an unavailable API', async ({
+  page,
+}, testInfo) => {
+  const errors = []
+  const apiRequests = []
+  const mediaRequests = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', (request) => {
+    if (/\/api\//.test(request.url())) apiRequests.push(request.url())
+    if (/\.(mp4|webm)(\?|$)/.test(request.url()))
+      mediaRequests.push(request.url())
+  })
+  await page.route('**/api/**', (route) => route.abort())
+  const response = await page.goto('/')
+  expect(response.status()).toBe(200)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Il tuo prossimo'
+  )
+  await expect(
+    page.getByText('Progetto e sviluppo siti web', { exact: false }).first()
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'MERN Quantum', exact: true })
+  ).toBeVisible()
+  const visibleText = await page.locator('body').innerText()
+  expect(visibleText).not.toMatch(
+    /junior|curriculum|candidatur|Tende & Design|Roma|blog/i
+  )
+  expect(await page.locator('html').getAttribute('lang')).toBe('it')
+  expect(
+    await page
+      .locator('a[href*="blog"],a[href*="resume"],a[href$=".pdf"]')
+      .count()
+  ).toBe(0)
+  await expect(
+    page.locator('a[href="mailto:mattiaggt02@gmail.com"]')
+  ).toBeVisible()
+  await expect(page.locator('a[href="tel:+393532075125"]')).toBeVisible()
+  for (const anchor of await page
+    .locator('a[href^="#"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')))) {
+    await expect(page.locator(anchor)).toHaveCount(1)
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  ).toBe(true)
+  for (const image of await page.locator('img').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect(image).toHaveJSProperty('complete', true)
+    expect(
+      await image.evaluate((element) => element.naturalWidth)
+    ).toBeGreaterThan(0)
+  }
+  expect(errors).toEqual([])
+  expect(apiRequests).toEqual([])
+  expect(mediaRequests).toEqual([])
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.screenshot({
+    path: testInfo.outputPath('home.png'),
+    fullPage: true,
+    animations: 'disabled',
+  })
+})
+
+test('keyboard navigation, menu disclosure and project CTA', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  await expect(
+    page.getByRole('link', { name: 'Vai al contenuto' })
+  ).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeInViewport()
+  const menu = page.locator('.mg-menu-toggle')
+  if (await menu.isVisible()) {
+    await menu.focus()
+    await page.keyboard.press('Enter')
+    await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press('Tab')
+    await expect(
+      page.getByRole('link', { name: 'Servizi', exact: true })
+    ).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeFocused()
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await menu.click()
+    await page.getByRole('link', { name: 'Metodo', exact: true }).click()
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await expect(page).toHaveURL(/#metodo$/)
+  }
+  await page.getByRole('link', { name: 'Parliamo del tuo progetto' }).click()
+  await expect(page).toHaveURL(/#contatti$/)
+  await expect(page.locator('.mg-email')).toBeInViewport()
+  await page.getByRole('link', { name: 'Guarda i progetti' }).click()
+  await expect(page).toHaveURL(/#progetti$/)
+})
+
+test('retired URLs and search metadata', async ({ request, page }) => {
+  for (const path of [
+    '/blog',
+    '/blog/mern-quantum',
+    '/blog/old-post',
+    '/blog/unknown/nested',
+  ]) {
+    const response = await request.get(path)
+    expect(response.status()).toBe(404)
+    expect(await response.text()).not.toContain('Back to Blog')
+  }
+  const sitemap = await request.get('/sitemap.xml')
+  expect(sitemap.status()).toBe(200)
+  expect(await sitemap.text()).not.toContain('/blog')
+  await page.goto('/')
+  await expect(page).toHaveTitle('MG — Siti web per piccole e medie imprese')
+  const description = await page
+    .locator('meta[name="description"]')
+    .getAttribute('content')
+  expect(description).toContain('piccole e medie imprese')
+  const schema = JSON.parse(
+    await page.locator('script[type="application/ld+json"]').innerText()
+  )
+  expect(schema['@graph'][0]['@type']).toBe('ProfessionalService')
+  const og = await request.get('/opengraph-image')
+  expect(og.status()).toBe(200)
+  expect(og.headers()['content-type']).toContain('image/png')
+})
+
+test('reduced motion and narrow viewport reflow keep the page usable', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  expect(
+    await page
+      .locator('.mg-hero-copy')
+      .evaluate((el) => getComputedStyle(el).animationName)
+  ).toBe('none')
+  expect(
+    await page
+      .locator('html')
+      .evaluate((el) => getComputedStyle(el).scrollBehavior)
+  ).toBe('auto')
+  // Browser page zoom reduces the CSS viewport; CSS style.zoom does not update
+  // media queries and is not an equivalent browser-zoom test.
+  const viewport = page.viewportSize()
+  await page.setViewportSize({
+    width: Math.max(320, Math.floor(viewport.width / 2)),
+    height: viewport.height,
+  })
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  ).toBe(true)
+  await expect(page.locator('.mg-email')).toBeVisible()
+})
