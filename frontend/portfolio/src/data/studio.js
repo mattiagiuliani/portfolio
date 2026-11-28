@@ -3,6 +3,7 @@
 export const studio = {
   email: 'mattiaggt02@gmail.com',
   phone: '+39 353 207 5125',
+  linkedin: 'https://www.linkedin.com/in/mattia-giuliani-dev/',
   description:
     'MG è lo studio digitale indipendente di Mattia Giuliani. Progetto e sviluppo siti web per piccole e medie imprese: siti aziendali, cataloghi digitali e percorsi di richiesta preventivo.',
 }

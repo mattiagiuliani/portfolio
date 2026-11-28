@@ -615,13 +615,20 @@
 .mg-contact-details > p {
   font-size: 12px !important;
 }
-.mg-phone {
+.mg-phone,
+.mg-linkedin {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   font-size: 20px;
   margin-top: 7px;
   letter-spacing: -0.02em;
+}
+.mg-linkedin {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 22px;
 }
 .mg-contact-icon {
   width: 22px;

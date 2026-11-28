@@ -320,3 +320,67 @@ test('Gmail logo and address share the accessible email link', async ({
     )
   ).toBe(true)
 })
+
+test('LinkedIn contact aligns and opens the profile in a new tab', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/#contatti')
+  const link = page.getByRole('link', {
+    name: 'Mattia Giuliani su LinkedIn (si apre in una nuova scheda)',
+    exact: true,
+  })
+  await expect(link).toHaveAttribute(
+    'href',
+    'https://www.linkedin.com/in/mattia-giuliani-dev/'
+  )
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  const logo = link.locator('img')
+  await expect(logo).toHaveAttribute('alt', '')
+  await expect(logo).toHaveAttribute('aria-hidden', 'true')
+  await link.scrollIntoViewIfNeeded()
+  await expect
+    .poll(() => logo.evaluate((image) => image.naturalWidth))
+    .toBeGreaterThan(0)
+  const icon = await logo.boundingBox()
+  const whatsapp = await page.locator('.mg-phone svg').boundingBox()
+  expect(icon.width).toBe(whatsapp.width)
+  expect(icon.height).toBe(whatsapp.height)
+  expect(icon.x).toBe(whatsapp.x)
+  expect(icon.y).toBeGreaterThan(whatsapp.y)
+  await page.locator('.mg-phone').focus()
+  await page.keyboard.press('Tab')
+  await expect(link).toBeFocused()
+  expect(
+    await link.evaluate((element) => getComputedStyle(element).outlineStyle)
+  ).toBe('solid')
+  await page
+    .locator('#contatti')
+    .screenshot({ path: testInfo.outputPath('contacts-linkedin.png') })
+  // Verify real popup navigation while keeping the third-party page outside this test.
+  await page
+    .context()
+    .route('https://www.linkedin.com/in/mattia-giuliani-dev/', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<title>LinkedIn profile</title>',
+      })
+    )
+  for (const target of ['keyboard', 'img', 'span']) {
+    const popupPromise = page.waitForEvent('popup')
+    if (target === 'keyboard') await page.keyboard.press('Enter')
+    else await link.locator(target).click()
+    const popup = await popupPromise
+    await expect(popup).toHaveURL(
+      'https://www.linkedin.com/in/mattia-giuliani-dev/'
+    )
+    expect(await popup.evaluate(() => window.opener === null)).toBe(true)
+    await popup.close()
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  ).toBe(true)
+})

@@ -362,6 +362,23 @@ export default function HomePage() {
                   </svg>
                   <span>{studio.phone}</span>
                 </a>
+                <a
+                  className="mg-linkedin"
+                  href={studio.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mattia Giuliani su LinkedIn (si apre in una nuova scheda)"
+                >
+                  <Image
+                    className="mg-contact-icon"
+                    src="/brand/linkedin.svg"
+                    width={22}
+                    height={22}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <span>Mattia Giuliani su LinkedIn</span>
+                </a>
                 <p className="mg-contact-note">
                   L’email si apre nella tua app di posta.
                   <br />
