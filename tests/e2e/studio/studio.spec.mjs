@@ -37,7 +37,9 @@ test('home, work and direct contacts survive an unavailable API', async ({
   await expect(
     page.locator('a[href="mailto:mattiaggt02@gmail.com"]')
   ).toBeVisible()
-  await expect(page.locator('a[href="tel:+393532075125"]')).toBeVisible()
+  await expect(
+    page.locator('a[href="https://wa.me/393532075125"]')
+  ).toBeVisible()
   for (const anchor of await page
     .locator('a[href^="#"]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')))) {
@@ -207,11 +209,13 @@ test('direct contacts activate the correct protocol with the keyboard', async ({
   await page.route('**/api/**', (route) => route.abort())
   await page.goto('/')
   // Observe the browser's actual activation without launching an external app
-  // or sending mail / placing a call on the user's computer.
+  // or sending a message on the user's computer.
   await page.evaluate(() => {
     window.contactActivations = []
     document.addEventListener('click', (event) => {
-      const link = event.target.closest('a[href^="mailto:"], a[href^="tel:"]')
+      const link = event.target.closest(
+        'a[href^="mailto:"], a[href^="https://wa.me/"]'
+      )
       if (!link) return
       event.preventDefault()
       window.contactActivations.push(link.getAttribute('href'))
@@ -223,6 +227,46 @@ test('direct contacts activate the correct protocol with the keyboard', async ({
   }
   expect(await page.evaluate(() => window.contactActivations)).toEqual([
     'mailto:mattiaggt02@gmail.com',
-    'tel:+393532075125',
+    'https://wa.me/393532075125',
   ])
+})
+
+test('WhatsApp icon and number open the configured chat', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/#contatti')
+  const contacts = page.locator('#contatti')
+  const whatsapp = contacts.getByRole('link', {
+    name: 'Scrivimi su WhatsApp al numero +39 353 207 5125',
+  })
+  await expect(
+    contacts.getByText('Scrivimi su WhatsApp', { exact: true })
+  ).toBeVisible()
+  await expect(contacts.locator('a[href^="tel:"]')).toHaveCount(0)
+  await expect(contacts).not.toContainText('Preferisci una chiamata?')
+  await expect(contacts.locator('a[href^="mailto:"]')).toBeVisible()
+  await expect(whatsapp).toHaveAttribute('href', 'https://wa.me/393532075125')
+  await expect(whatsapp.locator('svg[aria-hidden="true"]')).toBeVisible()
+  await whatsapp.scrollIntoViewIfNeeded()
+  await contacts.screenshot({
+    path: testInfo.outputPath('contacts-whatsapp.png'),
+  })
+  // Intercept only after navigation: verify the destination without opening an app.
+  await page.route('https://wa.me/393532075125', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<title>WhatsApp destination</title>',
+    })
+  )
+  for (const target of ['svg', 'span']) {
+    await whatsapp.locator(target).click()
+    await expect(page).toHaveURL('https://wa.me/393532075125')
+    await page.goBack()
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  ).toBe(true)
 })

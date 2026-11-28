@@ -610,10 +610,17 @@
   font-size: 12px !important;
 }
 .mg-phone {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-size: 20px;
   margin-top: 7px;
   letter-spacing: -0.02em;
+}
+.mg-whatsapp-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
 }
 .mg-contact-details .mg-contact-note {
   font-size: 11px !important;
